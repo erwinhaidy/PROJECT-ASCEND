@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>HM 52-Week Dashboard (10:00/km ke 2:00:00)</title>
+    <title>HM 37-Week Dashboard (Des 2026 – Agu 2027)</title>
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <script>
         tailwind.config = {
@@ -37,7 +37,7 @@
                 <i class="fa-solid fa-person-running text-white text-sm"></i>
             </div>
             <div>
-                <h1 class="font-bold text-sm tracking-tight text-white">HM 10:00 ➔ 2:00</h1>
+                <h1 class="font-bold text-sm tracking-tight text-white">HM ➔ 2:00 (Agu 2027)</h1>
                 <p class="text-xs text-slate-400" id="header-subtitle">Memuat data program...</p>
             </div>
         </div>
@@ -61,7 +61,7 @@
 
             <div class="bg-dark-900 border border-dark-800 rounded-2xl p-4 shadow-lg space-y-3">
                 <div class="flex justify-between items-center">
-                    <h3 class="text-sm font-semibold text-slate-200">Progress 52 Minggu</h3>
+                    <h3 class="text-sm font-semibold text-slate-200">Progress 37 Minggu</h3>
                     <span id="progress-percent" class="text-xs font-bold text-brand-400">0%</span>
                 </div>
                 <div class="w-full bg-dark-800 h-2.5 rounded-full overflow-hidden">
@@ -118,7 +118,7 @@
         <!-- TAB 2: 52-WEEK SCHEDULE -->
         <section id="tab-schedule" class="tab-content space-y-4">
             <div class="flex items-center justify-between">
-                <h2 class="text-base font-bold text-white">Jadwal 52 Minggu</h2>
+                <h2 class="text-base font-bold text-white">Jadwal 37 Minggu</h2>
                 <select id="week-selector" onchange="switchWeek(this.value)" class="bg-dark-800 border border-dark-700 text-xs text-slate-200 rounded-xl px-3 py-1.5 font-medium outline-none"></select>
             </div>
             <details class="bg-dark-900 border border-dark-800 rounded-xl p-3">
@@ -253,16 +253,18 @@
         // =====================================================================
         // KONSTANTA & DATA DASAR
         // =====================================================================
-        // Minggu 1 dimulai Senin, 26 Oktober 2026 -> minggu 52 berakhir Minggu, 24 Oktober 2027 (hari lomba).
-        const startDate = new Date(2026, 9, 26);
+        // Minggu 1 dimulai Senin, 7 Desember 2026 -> minggu 37 berakhir Minggu, 22 Agustus 2027 (hari lomba).
+        // Program lama 52 minggu dipadatkan: Fase aerobic base awal dilewati (OFFSET 15), volume naik bertahap lewat ramp 4 minggu.
+        const startDate = new Date(2026, 11, 7);
+        const TOTAL_WEEKS = 37, OFFSET = 15;
         const dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
         const dayShort = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
         const monthShort = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
         const HM_M = 21097.5;
-        const TESTS = { 13: 5000, 26: 10000, 39: 10000, 47: 15000 }; // minggu tes -> jarak tes (m)
+        const TESTS = { 2: 5000, 11: 10000, 24: 10000, 32: 15000 }; // minggu tes -> jarak tes (m)
         const TEST_TOTAL_KM = { 5000: 8, 10000: 13, 15000: 18 };     // termasuk pemanasan & pendinginan
-        const PLAN_PEAK_WEEK = 49;                        // minggu terakhir sebelum taper
+        const PLAN_PEAK_WEEK = 34;                        // minggu terakhir sebelum taper
 
         // Snapshot data Strava (diambil 26 Okt 2026) yang dipakai untuk kalibrasi awal.
         const STRAVA = {
@@ -273,6 +275,7 @@
                 ['Half marathon pertama (2 Agt 2026)', '2:46:39 (waktu bergerak) • best effort 2:44:34 • HR rata-rata 170'],
                 ['Split HM', '5K: 7:53 → 7:33 → 7:30/km, lalu 6,1 km terakhir melambat ke 8:20/km'],
                 ['Easy run sekarang', '9:26/km @ HR 130 (5K, 10 Okt) • 9:38/km @ HR 139 (12 km, 24 Okt)'],
+                ['5K terbaru (Des 2026)', '41:03 (8:13/km) • HR rata-rata 141 = Zona 3 Strava, bukan Zona 2. Tes 5K di Minggu 2 untuk kalibrasi.'],
                 ['Long run terakhir', '12 km @ 9:38/km, HR rata-rata 139 (24 Okt)'],
                 ['Volume 8 minggu terakhir', 'rata-rata ± 7 km/minggu (3 minggu terakhir: 5 → 10 → 18 km)'],
                 ['Strength terekam', '4 sesi dalam 8 minggu terakhir'],
@@ -336,7 +339,7 @@
         }
         function asObject(v) { return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; }
 
-        const HRMAX_DEFAULT = 184;            // HR tertinggi yang terbaca di Strava (HM, 2 Agt 2026)
+        const HRMAX_DEFAULT = 178;            // HR tertinggi yang terbaca di Strava (HM, 2 Agt 2026)
         const GEMINI_MODEL_DEFAULT = 'gemini-flash-latest';
         const WEEK_KEY = /^w([1-9]|[1-4]\d|5[0-2])_d[0-6]$/;
 
@@ -393,7 +396,7 @@
             const z1 = Math.round(H * 0.70), z2 = Math.round(H * 0.77), z3 = Math.round(H * 0.87), z4 = Math.round(H * 0.93);
             return { max: H, z1Max: z1, z2Min: z1 + 1, z2Max: z2, z3Min: z2 + 1, z3Max: z3, z4Min: z3 + 1, z4Max: z4, z5Min: z4 + 1 };
         }
-        function easyCap() { return hrZones().z2Max; }
+        function easyCap() { return hrZones().z1Max; } // Zona 2 Strava = s/d 70% HR maks (≈125 bpm untuk 178)
         function escapeHtml(v) { return String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
         // =====================================================================
@@ -415,26 +418,26 @@
         function sessionDate(week, dayIdx) { return addDays(weekStart(week), dayIdx === 0 ? 6 : dayIdx - 1); }
         function fmtDate(d) { return `${dayShort[d.getDay()]}, ${d.getDate()} ${monthShort[d.getMonth()]}`; }
         function fmtDateFull(d) { return `${dayShort[d.getDay()]}, ${d.getDate()} ${monthShort[d.getMonth()]} ${d.getFullYear()}`; }
-        function raceDate() { return sessionDate(52, 0); }
+        function raceDate() { return sessionDate(TOTAL_WEEKS, 0); }
 
         function computeToday() {
             const now = new Date();
             const t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-            for (let w = 1; w <= 52; w++) {
+            for (let w = 1; w <= TOTAL_WEEKS; w++) {
                 const st = weekStart(w);
                 if (t0 >= st && t0 < addDays(st, 7)) return { status: 'active', week: w, dow: now.getDay(), date: t0 };
             }
             const first = weekStart(1);
             if (t0 < first) return { status: 'pre', week: 1, dow: 1, next: first, date: t0 };
-            if (t0 >= addDays(weekStart(52), 7)) return { status: 'done', week: 52, dow: now.getDay(), date: t0 };
-            for (let w = 2; w <= 52; w++) { const st = weekStart(w); if (st > t0) return { status: 'pause', week: w, dow: 1, next: st, date: t0 }; }
-            return { status: 'done', week: 52, dow: now.getDay(), date: t0 };
+            if (t0 >= addDays(weekStart(TOTAL_WEEKS), 7)) return { status: 'done', week: TOTAL_WEEKS, dow: now.getDay(), date: t0 };
+            for (let w = 2; w <= TOTAL_WEEKS; w++) { const st = weekStart(w); if (st > t0) return { status: 'pause', week: w, dow: 1, next: st, date: t0 }; }
+            return { status: 'done', week: TOTAL_WEEKS, dow: now.getDay(), date: t0 };
         }
         let slotCache = null;
         function slotMap() {
             if (slotCache) return slotCache;
             const m = {};
-            for (let w = 1; w <= 52; w++) for (const d of [1, 2, 3, 4, 5, 6, 0]) m[toISO(sessionDate(w, d))] = { week: w, day: d };
+            for (let w = 1; w <= TOTAL_WEEKS; w++) for (const d of [1, 2, 3, 4, 5, 6, 0]) m[toISO(sessionDate(w, d))] = { week: w, day: d };
             slotCache = m; return m;
         }
         let TODAY = computeToday();
@@ -465,18 +468,19 @@
 
         const PHASES = [
             { id: 1, name: 'Fase 1: Aerobic Base', start: 1, end: 13, title: 'Bangun Fondasi Aerobik',
-              focus: '3 lari/minggu, semuanya easy. Patokan utama HR, bukan pace. Minggu ke-4 tiap blok sengaja lebih ringan.' },
-            { id: 2, name: 'Fase 2: Stamina & Efficiency', start: 14, end: 26, title: 'Tambah Volume & Efisiensi',
+              focus: '(dilewati, sudah punya dasar 5 km) 3 lari/minggu, semuanya easy. Patokan utama HR, bukan pace. Minggu ke-4 tiap blok sengaja lebih ringan.' },
+            { id: 2, name: 'Fase 1: Stamina & Efficiency', start: 14, end: 26, title: 'Tambah Volume & Efisiensi',
               focus: 'Lari ke-4 masuk hari Rabu, long run memanjang, strides untuk efisiensi langkah.' },
-            { id: 3, name: 'Fase 3: Threshold & Stamina', start: 27, end: 39, title: 'Tempo & Interval',
+            { id: 3, name: 'Fase 2: Threshold & Stamina', start: 27, end: 39, title: 'Tempo & Interval',
               focus: 'Hari Selasa jadi sesi kualitas (tempo/interval). Sesi lain tetap easy.' },
-            { id: 4, name: 'Fase 4: Peak & Race Specific', start: 40, end: 52, title: 'Pace Lomba & Taper',
-              focus: 'Latihan di pace HM, long run puncak 20 km, taper minggu 50-51, lalu lomba di minggu 52.' }
+            { id: 4, name: 'Fase 3: Peak & Race Specific', start: 40, end: 52, title: 'Pace Lomba & Taper',
+              focus: 'Latihan di pace HM, long run puncak 20 km, taper 2 minggu terakhir, lalu lomba di minggu 37 (22 Agu 2027).' }
         ];
         function getPhaseForWeek(w) {
-            const p = PHASES.find(x => w >= x.start && w <= x.end) || PHASES[3];
+            const iw = w + OFFSET;
+            const p = PHASES.find(x => iw >= x.start && iw <= x.end) || PHASES[3];
             const prof = paceProfile(w);
-            const endWeek = Math.min(p.end, PLAN_PEAK_WEEK);
+            const endWeek = Math.min(p.end - OFFSET, PLAN_PEAK_WEEK);
             const target = p.id === 4 ? '2:00:00 (5:41 /km)' : fmtTime(raceTime(HM_M, effectiveVdot(endWeek)));
             return { id: p.id, name: p.name, title: p.title, focus: p.focus, easy: `${fmtPace(prof.easyLo)} - ${fmtPace(prof.easyHi)} /km`, target };
         }
@@ -485,16 +489,16 @@
         // GENERATOR LATIHAN
         // =====================================================================
         function rnd(x) { return Math.round(x * 2) / 2; }                // pembulatan 0,5 km
-        function isCutback(w) { return w < 50 && w % 4 === 0 && !TESTS[w] && w !== 40; } // w40 tidak ringan: minggu 39 (tes) sudah ringan
+        function isCutback(w) { return w < TOTAL_WEEKS - 2 && w % 4 === 0 && !TESTS[w]; }
         function volFactor(w) { return isCutback(w) ? 0.75 : (TESTS[w] ? 0.85 : 1); }
-        function baseKm(w) {
-            if (w === 50) return { tue: 7, wed: 5, fri: 4, long: 14 };
-            if (w === 51) return { tue: 6, wed: 4, fri: 3, long: 10 };
-            const f = volFactor(w);
-            const g = f * (w === 14 ? 0.9 : 1);  // minggu 14: lari ke-4 masuk, lari lain dikurangi sedikit agar lonjakan volume ≤ 10%
+        function baseKm(rw) {
+            if (rw === TOTAL_WEEKS - 2) return { tue: 7, wed: 5, fri: 4, long: 14 };
+            if (rw === TOTAL_WEEKS - 1) return { tue: 6, wed: 4, fri: 3, long: 10 };
+            const w = rw + OFFSET, ramp = Math.min(1, 0.75 + 0.05 * (rw - 1));
+            const f = volFactor(rw) * ramp, g = f;
             return {
                 tue: rnd(Math.min(9, 4.5 + 0.12 * (w - 1)) * g),
-                wed: w >= 14 ? rnd(Math.min(7, 3 + 0.1 * (w - 14)) * f) : 0,
+                wed: rnd(Math.min(7, 3 + 0.1 * (w - 14)) * f),
                 fri: rnd(Math.min(6, 3.5 + 0.05 * (w - 1)) * g),
                 long: rnd(Math.min(20, 9 + 0.29 * (w - 1)) * g)
             };
@@ -523,40 +527,41 @@
             let sets = w <= 13 ? '3x8' : (w <= 39 ? '3x10' : '2x8');
             if (w >= 50) sets = '2x8';
             return { type: 'Strength', title: 'Strength A (Upper & Core) [Puasa]',
-                desc: `Push-up ${sets}, DB Row ${sets}, Plank 3x45 dtk. Intensitas ringan-sedang (RPE ≤ 7) karena puasa; stop sebelum gagal. Maks 30-35 menit.`,
+                desc: `DB/Push-up Bench Press ${sets}, DB Row ${sets}, Overhead Press ${sets}, lalu core: Plank 3x45 dtk + Dead Bug 3x10 + Hanging/Lying Leg Raise 3x10. Naikkan beban kecil tiap 1-2 minggu (RPE ≤ 7-8, sisakan 2 repetisi) karena puasa. Maks 40 menit. Fokus lemak perut: otot besar + defisit kalori ringan, bukan crunch.`,
                 distance: '—', km: 0, category: 'Strength' };
         }
         function strengthB(w) {
             if (w >= 51) return { type: 'Rest', title: 'Rest & Mobility Ringan', desc: 'Taper: tidak ada strength kaki. Peregangan dinamis 10-15 menit.', distance: '—', km: 0, category: 'Rest' };
-            const heavy = w <= 26;
+            const heavy = w <= 39;
             return { type: 'Strength', title: 'Strength B (Lower & Posterior) [Puasa]',
                 desc: heavy
-                    ? 'Goblet Squat 3x8, RDL 3x8, Calf Raise 3x15. Intensitas sedang; Jumat ada lari, jadi jangan sampai gagal.'
-                    : 'Goblet Squat 2x8, RDL 2x8, Calf Raise 3x12. Volume sengaja rendah karena Jumat ada lari & Sabtu long run.',
+                    ? 'Goblet Squat 3x8, RDL 3x8, Split Squat/Reverse Lunge 3x8 per kaki, Glute Bridge 3x12, Calf Raise 3x15. Beban sedang-berat tapi sisakan 2 repetisi; Jumat ada lari.'
+                    : 'Goblet Squat 2x8, RDL 2x8, Split Squat 2x8 per kaki, Calf Raise 3x12. Pertahankan beban, kurangi volume: Jumat ada lari & Sabtu long run.',
                 distance: '—', km: 0, category: 'Strength' };
         }
 
-        function getWorkoutBase(week, dayIndex) {
-            const prof = paceProfile(week);
-            const km = baseKm(week);
+        function getWorkoutForDay(realWeek, dayIndex) {
+            const rw = realWeek, week = realWeek + OFFSET;
+            const prof = paceProfile(rw);
+            const km = baseKm(rw);
             const easy = `${fmtPace(prof.easyLo)}-${fmtPace(prof.easyHi)}/km`;
             const easyNote = `Pace ${easy} atau HR ≤ ${easyCap()}, pilih yang lebih santai. Patokan utama: masih bisa bicara kalimat penuh. Jika HR > ${easyCap() + 5}, jalan 1 menit.`;
             const phase = PHASES.find(x => week >= x.start && week <= x.end) || PHASES[3];
-            const testDist = TESTS[week];
+            const testDist = TESTS[rw];
             const run = (type, title, desc, kmVal, category = 'Run') => ({ type, title, desc, distance: `${fmtKm(kmVal)} km`, km: kmVal, category });
 
             switch (dayIndex) {
                 case 1: return strengthA(week);
                 case 4: return strengthB(week);
                 case 0:
-                    if (week === 52) return run('Race', 'HARI LOMBA: Half Marathon 21,1 km', `Target 2:00:00 (pace 5:41/km). Mulai di 5:45-5:50 selama 3 km pertama, lalu stabil di 5:41. Minum di tiap pos. Jangan start lebih cepat dari rencana.`, 21.1);
+                    if (week === 52) return run('Race', 'HARI LOMBA: Half Marathon 21,1 km', `Target 2:00:00 (pace 5:41/km). Mulai di 5:45-5:50 selama 3 km pertama, lalu stabil di 5:41. Batas HR lomba: jangan lewat 161 (puncak Zona 4); kalau HR menyentuh itu sebelum km 15, turunkan pace sedikit. Minum di tiap pos. Jangan start lebih cepat dari rencana.`, 21.1);
                     return { type: 'Rest', title: 'Rest & Complete Recovery', desc: 'Pemulihan total fisik & mental.', distance: '—', km: 0, category: 'Rest' };
                 case 2: { // Selasa
                     if (week === 52) return run('Run', `Easy Run + Strides (${fmtKm(5)} km)`, `${easyNote} Tutup dengan 4×20 detik strides.`, 5);
                     if (testDist) return run('Run', `Easy Run + Strides (${fmtKm(km.tue)} km)`, `Minggu tes: ${easyNote} Tutup dengan 4×20 detik strides.`, km.tue);
                     if (phase.id === 1) return run('Run', `Easy Run (${fmtKm(km.tue)} km)`, easyNote, km.tue);
                     if (phase.id === 2) return run('Run', `Easy Run + Strides (${fmtKm(km.tue)} km)`, `${easyNote} Akhiri dengan 6×20 detik strides (cepat tapi rileks), jalan 60 detik antar strides.`, km.tue);
-                    if (isCutback(week)) return run('Run', `Fartlek Ringan (${fmtKm(km.tue)} km)`, `Minggu pemulihan: easy dengan 6×1 menit lebih cepat (≈ tempo ${fmtPace(prof.tempo)}/km) diselingi 2 menit santai.`, km.tue);
+                    if (isCutback(rw)) return run('Run', `Fartlek Ringan (${fmtKm(km.tue)} km)`, `Minggu pemulihan: easy dengan 6×1 menit lebih cepat (≈ tempo ${fmtPace(prof.tempo)}/km) diselingi 2 menit santai.`, km.tue);
                     if (phase.id === 3) {
                         const i = week - 27;
                         if (i % 2 === 0) { const b = TEMPO_BLOCKS[Math.min(TEMPO_BLOCKS.length - 1, Math.floor(i / 2))]; return run('Quality', `Tempo Run (${fmtKm(km.tue)} km total)`, qualityDesc('tempo', b, prof), km.tue); }
@@ -574,51 +579,22 @@
                 case 5: { // Jumat
                     if (week === 52) return { type: 'Rest', title: 'Rest Total', desc: 'Istirahat. Siapkan perlengkapan & nutrisi lomba.', distance: '—', km: 0, category: 'Rest' };
                     if (testDist) return run('Run', `Shakeout Run (${fmtKm(3)} km)`, `Besok tes: lari sangat santai 3 km (${easy}), tanpa strides keras.`, 3);
-                    if (phase.id <= 2) return run('Run', `Easy Run (${fmtKm(km.fri)} km)`, `${easyNote}`, km.fri);
+                    if (phase.id <= 2) return run('Run', `Easy Run (${fmtKm(km.fri)} km)`, `${easyNote} Lanjutkan 10 menit core (plank, bird-dog, dead bug).`, km.fri);
                     return run('Run', `Easy Run + Strides (${fmtKm(km.fri)} km)`, `${easyNote} Tutup dengan 4×20 detik strides. Besok long run, jangan terlalu capek.`, km.fri);
                 }
                 case 6: { // Sabtu
                     if (week === 52) return run('Run', `Shakeout (${fmtKm(3)} km)`, 'Lari 3 km sangat santai + 4 strides pendek. Makan malam karbohidrat, tidur lebih awal.', 3);
                     if (testDist) {
                         const label = testDist === 15000 ? '15 km' : `${testDist / 1000} km`;
-                        return run('Test', `TES ${label} (all-out terkontrol)`, `Pemanasan 15 menit easy + 4 strides → ${label} dengan usaha terbaik yang stabil (jangan start terlalu cepat) → pendinginan 10 menit. Catat hasilnya di tab Statistik → Kalibrasi, dan catat juga HR rata-rata 20 menit terakhir (≈ HR ambang laktat) untuk menyesuaikan zona di tab Coach.`, TEST_TOTAL_KM[testDist]);
+                        return run('Test', `TES ${label} (all-out terkontrol)`, `Pemanasan 15 menit easy + 4 strides → ${label} dengan usaha terbaik yang stabil (jangan start terlalu cepat) → pendinginan 10 menit. Catat hasilnya di tab Statistik → Kalibrasi.`, TEST_TOTAL_KM[testDist]);
                     }
                     let extra = '';
-                    if (phase.id === 3 && !isCutback(week)) extra = ` 3 km terakhir naikkan sedikit ke ±${fmtPace(prof.hm + 20)}/km.`;
+                    if (phase.id === 3 && !isCutback(rw)) extra = ` 3 km terakhir naikkan sedikit ke ±${fmtPace(prof.hm + 20)}/km.`;
                     if (P4_LONG[week]) extra = ` Di tengah: ${P4_LONG[week]} (${fmtPace(prof.hm)}/km), sisanya easy.`;
                     if (week >= 50) extra = week === 50 ? ' Taper: tetap santai, jangan ditambah.' : ' Taper: pendek & santai, kaki harus segar.';
                     return run('LongRun', `Long Run (${fmtKm(km.long)} km)`, `Menu utama ketahanan akhir pekan. Pace ${easy} (HR ≤ ${easyCap()}); bawa air, minum tiap 20-25 menit.${extra}`, km.long);
                 }
             }
-        }
-
-        // Core 2x seminggu (Selasa & Jumat), setelah lari. Ringan di Jumat, hari kualitas, minggu ringan, dan taper.
-        function coreBlock(week, dayIdx, w) {
-            if (week >= 52 || (dayIdx !== 2 && dayIdx !== 5)) return null;
-            if (w.type === 'Rest' || w.type === 'Test' || w.type === 'Strength' || /^shakeout/i.test(w.title)) return null;
-            const pid = (PHASES.find(x => week >= x.start && week <= x.end) || PHASES[3]).id;
-            const light = dayIdx === 5 || w.type === 'Quality' || week >= 50 || isCutback(week);
-            const n = light ? 2 : 3;
-            let items;
-            if (week >= 50) items = [`Dead bug ${n}×8/sisi`, `Plank ${n}×30 dtk`];
-            else if (pid === 1) items = [`Dead bug ${n}×8/sisi`, `Plank ${n}×30-40 dtk`, `Bird-dog ${n}×8/sisi`];
-            else if (pid === 2) items = [`Dead bug ${n}×10/sisi`, `Plank ${n}×40 dtk`, `Side plank ${n}×30 dtk/sisi`, `Leg raise (tidur) ${n}×8`];
-            else if (pid === 3) items = [`Hollow hold ${n}×20 dtk`, `Leg raise (tidur/gantung) ${n}×10`, `Side plank ${n}×30 dtk/sisi`, `Ab wheel dari lutut ${n}×6`];
-            else items = [`Hollow hold ${n}×25 dtk`, `Leg raise ${n}×10`, `Ab wheel dari lutut ${n}×8`, `Side plank ${n}×35 dtk/sisi`];
-            return { menit: light ? 8 : 12, items, light };
-        }
-        function getWorkoutForDay(week, dayIndex) {
-            const w = getWorkoutBase(week, dayIndex);
-            const c = coreBlock(week, dayIndex, w);
-            return c ? Object.assign({}, w, { core: c }) : w;
-        }
-        function coreHTML(w) {
-            if (!w.core) return '';
-            return `<div class="rounded-xl bg-sky-500/10 border border-sky-500/30 p-3">
-                <div class="text-xs font-semibold text-sky-300">🧱 Core ${w.core.menit} menit (setelah lari${w.core.light ? ', versi ringan' : ''})</div>
-                <div class="text-[11px] text-slate-300 mt-1 leading-relaxed">${w.core.items.map(escapeHtml).join(' • ')}</div>
-                <div class="text-[10px] text-slate-500 mt-1">Gerak pelan dan terkontrol, berhenti sebelum bentuk rusak. Dilakukan setelah lari, bukan sebelum.</div>
-            </div>`;
         }
 
         function weekRunKm(w) {
@@ -628,7 +604,7 @@
         }
         function totalTrainingSessions() {
             let n = 0;
-            for (let w = 1; w <= 52; w++) [1, 2, 3, 4, 5, 6, 0].forEach(d => { if (getWorkoutForDay(w, d).category !== 'Rest') n++; });
+            for (let w = 1; w <= TOTAL_WEEKS; w++) [1, 2, 3, 4, 5, 6, 0].forEach(d => { if (getWorkoutForDay(w, d).category !== 'Rest') n++; });
             return n;
         }
         const TOTAL_SESSIONS = totalTrainingSessions();
@@ -636,104 +612,6 @@
         // =====================================================================
         // TAMPILAN HARI INI
         // =====================================================================
-        // =====================================================================
-        // IDE KONTEN + PANDUAN PER SESI LATIHAN
-        // Format tiap ide: [format, ide, langkah (pisah dengan |), caption]
-        // =====================================================================
-        const CONTENT_IDEAS = {
-            easy: [
-                ['Reel', 'Rekam 15 detik rute pagi plus layar jam yang menunjukkan HR aman. Teks: “Lari santai itu sengaja pelan”.', 'Rekam 5 detik suasana awal lari|Zoom ke layar jam (pace dan HR) selama 5 detik|Tutup dengan 5 detik langkah kaki atau matahari terbit', 'Pace pelan, HR aman. Lari santai bikin mesin aerobik makin kuat. #LariSantai #Zona2 #HM2Jam'],
-                ['Story', 'Screenshot Strava dengan pace dan HR berdampingan. Tambahkan stiker “Pelan itu strategi”.', 'Buka aktivitas Strava hari ini|Screenshot bagian pace dan HR|Tambah teks dan stiker, lalu posting', 'Hari ini sengaja pelan. HR terjaga, kaki tetap segar. #PelanItuStrategi #Strava'],
-                ['Caption Strava', 'Tulis satu kalimat jujur tentang rasa lari hari ini dan satu angka yang kamu banggakan.', 'Pilih satu angka: jarak, HR rata-rata, atau pace|Tulis perasaanmu dalam satu kalimat|Tambahkan satu hashtag target', 'Lari santai selesai. Nyaman dan terkendali, selangkah lagi menuju 2:00:00. #HM2Jam']
-            ],
-            tempo: [
-                ['Reel', 'Close-up layar jam saat pace tempo dengan teks “Keras tapi terkontrol”, lalu potong ke wajah berkeringat di akhir.', 'Rekam layar jam saat blok tempo berjalan|Rekam selfie singkat setelah blok terakhir|Susun urutannya: layar jam, selfie, total jarak', 'Hari tempo: semua blok selesai dan pace stabil. Keras tapi terkontrol. #LariTempo #HM2Jam'],
-                ['Story', 'Selfie sebelum dan sesudah tempo, tempel stiker pace rata-rata blok.', 'Ambil selfie sebelum pemanasan|Ambil selfie setelah pendinginan|Gabungkan jadi dua foto bersebelahan', 'Sebelum vs sesudah tempo. Orang yang sama, muka berbeda. #PelariPagi'],
-                ['Carousel', '3 slide: pace tempo, HR, dan alasan lari tempo menaikkan ambang laktat. Pakai angkamu sendiri.', 'Slide 1: pace dan durasi blok|Slide 2: HR dan perasaanmu|Slide 3: satu pelajaran dari sesi ini', 'Kenapa aku lari tempo seminggu sekali: 3 slide dari catatan latihanku. #TipsLari']
-            ],
-            interval: [
-                ['Reel', 'POV satu repetisi dengan penghitung di layar: “Repetisi 4 dari 6”. Tutup dengan jog pemulihan.', 'Rekam POV 5 detik saat repetisi berjalan|Rekam layar jam saat jog pemulihan|Tambahkan teks penghitung repetisi saat edit', 'Repetisi 4 dari 6. Kaki panas, napas berat, tetap semangat. #LatihanInterval #HM2Jam'],
-                ['Story', 'Screenshot daftar lap dari jam atau Strava, lalu lingkari repetisi tercepat.', 'Buka halaman lap di Strava|Screenshot semua repetisi|Lingkari yang tercepat dan beri komentar', 'Semua repetisi selesai, yang tercepat justru di akhir. Tenaga masih ada. #Interval'],
-                ['Caption Strava', 'Bandingkan pace repetisi hari ini dengan sesi interval beberapa minggu lalu.', 'Cari sesi interval sebelumnya di Strava|Catat selisih pace rata-ratanya|Tulis selisih itu di caption', 'Sesi interval yang sama, [X] detik per km lebih cepat dari sebelumnya. Progres nyata. #Progres']
-            ],
-            hm: [
-                ['Reel', 'Rekam layar jam saat menahan pace HM dengan teks “Ini pace hari lomba”.', 'Rekam layar jam di tengah blok pace HM|Rekam 5 detik pemandangan sekitar|Tutup dengan teks target 2:00:00', 'Latihan pace lomba: [X] km di pace HM. Hari-H makin terasa dekat. #PaceLomba #HM2Jam'],
-                ['Story', 'Tampilkan pace target 5:41 dan pace aktual hari ini sebagai dua stiker berdampingan.', 'Screenshot pace aktual dari Strava|Buat stiker teks pace target 5:41|Susun keduanya dalam satu story', 'Target 5:41/km, hari ini [pace]/km. Selisihnya makin kecil. #HM2Jam'],
-                ['Caption Strava', 'Ceritakan rasanya menahan pace lomba dan satu hal yang akan diperbaiki.', 'Tulis rasa di km pertama blok|Tulis rasa di km terakhir blok|Tutup dengan satu rencana perbaikan', 'Menahan pace lomba itu melelahkan tapi bikin yakin. Satu hal yang diperbaiki: [isi]. #HalfMarathon']
-            ],
-            long: [
-                ['Reel', 'Montase km demi km: satu klip 2 detik tiap 3 km dengan hitungan jarak di layar, akhiri dengan total jarak.', 'Rekam klip 2 detik tiap 3 km|Tambahkan teks jarak di tiap klip|Akhiri dengan foto layar jam berisi total jarak', 'Long run selesai: [X] km. Setiap km adalah keputusan untuk lanjut. #LongRun #HM2Jam'],
-                ['Story berseri', 'Tiga story: awal lari, cek tengah jalan dengan HR, dan garis akhir. Sebutkan bekal minum atau gel.', 'Story 1: foto sebelum start|Story 2: layar jam di tengah lari dan bekal yang dipakai|Story 3: foto akhir dengan total jarak', 'Cek tengah jalan: HR aman, kaki enak, minum teratur. #LongRun'],
-                ['Foto', 'Foto sepatu dan botol minum setelah lari, dengan jarak terlihat di jam.', 'Taruh sepatu dan botol di lantai atau bangku|Pastikan layar jam terlihat jelas|Ambil foto dari atas', 'Long run terpanjang di blok ini. Selangkah lebih dekat ke 2:00:00. #PersiapanHM']
-            ],
-            test: [
-                ['Story berseri', 'Dokumentasikan hari tes: pemanasan, start, dan hasil akhir dengan waktu di layar.', 'Story 1: pemanasan dan strides|Story 2: foto saat start|Story 3: layar jam dengan waktu akhir', 'Hari tes selesai. Hasilnya jadi patokan untuk kalibrasi pace berikutnya. #HariTes #HM2Jam'],
-                ['Carousel', 'Hasil tes dibanding target: waktu tes, VDOT baru, dan artinya untuk 2:00:00.', 'Slide 1: waktu tes dan pace|Slide 2: VDOT sebelum dan sesudah kalibrasi|Slide 3: rencana untuk beberapa minggu ke depan', 'Hasil tes: [waktu]. Ini artinya untuk target 2:00:00. #Kalibrasi']
-            ],
-            pre: [
-                ['Story', 'Foto santai sebelum shakeout dengan teks “Besok hari penting”.', 'Ambil foto sepatu dan botol minum|Tambahkan teks hitung mundur|Posting sebelum atau sesudah shakeout', 'Shakeout santai hari ini. Besok waktunya tampil. #HariTes #HM2Jam'],
-                ['Foto', 'Flat lay perlengkapan untuk besok: sepatu, jam, nomor dada atau bekal.', 'Susun semua perlengkapan di lantai|Foto dari atas dengan cahaya terang|Tambahkan teks hitung mundur', 'Perlengkapan siap, kaki siap. Besok kita lihat hasilnya. #PersiapanLomba']
-            ],
-            strength: [
-                ['Reel', 'Tiga gerakan dari sesi hari ini, masing-masing 10 detik. Teks: “Kekuatan untuk pelari”.', 'Rekam gerakan pertama 10 detik|Rekam dua gerakan lain dengan durasi sama|Gabungkan tiga klip dengan teks nama gerakan', 'Latihan kekuatan hari ini, tetap ringan karena puasa. Tubuh kuat, cedera jauh. #KekuatanPelari #HM2Jam'],
-                ['Story', 'Foto cermin gym atau pojok rumah dengan stiker hitung set yang selesai.', 'Ambil foto setelah set pertama|Perbarui stiker hitungan tiap set|Posting set terakhir sebagai penutup', 'Set terakhir selesai. Konsisten walau sedang puasa. #LatihanBeban'],
-                ['Carousel', 'Kenapa pelari perlu angkat beban: cegah cedera, hemat energi, dan stabil di km akhir.', 'Slide 1: manfaat untuk cegah cedera|Slide 2: manfaat untuk efisiensi lari|Slide 3: gerakan favoritmu dan alasannya', '3 alasan aku angkat beban saat latihan half marathon. #PelariAngkatBeban']
-            ],
-            rest: [
-                ['Story', 'Foto botol minum dan menu makan malam dengan teks “Istirahat juga latihan”.', 'Foto botol minum atau makanan|Tambahkan teks singkat|Posting sore atau malam hari', 'Hari istirahat. Pemulihan adalah tempat hasil latihan terbentuk. #HariIstirahat'],
-                ['Reel', 'Rutinitas peregangan 15 detik: betis, glute, dan paha luar.', 'Rekam 5 detik per gerakan|Tambahkan teks nama otot|Gabungkan jadi satu video pendek', '10 menit pemulihan hari ini supaya lari berikutnya terasa lebih ringan. #PemulihanPelari'],
-                ['Story polling', 'Polling: “Hari istirahat kamu ngapain?” dengan pilihan Tidur, Peregangan, Meal prep, atau Tetap lari.', 'Buka stiker polling di Story|Isi empat pilihan jawaban|Bahas hasilnya di story berikutnya', 'Pertanyaan hari istirahat: apa rutinitasmu? #KomunitasLari']
-            ],
-            race: [
-                ['Reel', 'Garis start, momen tengah lomba, dan garis finish dalam satu video. Akhiri dengan waktu resmi di layar.', 'Rekam di garis start sebelum bendera|Rekam satu momen di tengah lomba|Rekam finish dan layar jam dengan waktu akhir', '21,1 km selesai. Berbulan-bulan lari pagi dalam satu garis finish. #HalfMarathon #HM2Jam'],
-                ['Foto', 'Flat lay medali dan nomor dada dengan waktu finish dan ucapan terima kasih.', 'Taruh medali dan nomor dada di permukaan rata|Foto dari atas|Tulis waktu finish dan terima kasih', 'Selesai dalam [waktu]. Terima kasih untuk semua yang mendukung. #FinisherMedal']
-            ]
-        };
-
-        function contentKey(w) {
-            const t = String(w.title || '').toLowerCase();
-            if (w.type === 'Race') return 'race';
-            if (w.type === 'Test') return 'test';
-            if (w.type === 'LongRun') return 'long';
-            if (w.type === 'Strength') return 'strength';
-            if (w.type === 'Rest') return 'rest';
-            if (t.startsWith('tempo')) return 'tempo';
-            if (t.startsWith('interval') || t.startsWith('fartlek')) return 'interval';
-            if (t.startsWith('hm-pace')) return 'hm';
-            if (t.startsWith('shakeout')) return 'pre';
-            return 'easy';
-        }
-
-        function contentHTML(workout, week, dayIdx) {
-            const list = CONTENT_IDEAS[contentKey(workout)] || CONTENT_IDEAS.easy;
-            const x = list[(week * 7 + dayIdx) % list.length];
-            const steps = x[2].split('|').map(s => `<li>${escapeHtml(s)}</li>`).join('');
-            return `<details class="rounded-xl bg-violet-500/10 border border-violet-500/30 p-3">
-                <summary class="text-xs font-semibold text-violet-300 cursor-pointer">💡 Ide Konten • ${escapeHtml(x[0])}</summary>
-                <div class="mt-2 space-y-2">
-                    <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(x[1])}</p>
-                    <div>
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-violet-300 mb-1">Panduan</p>
-                        <ol class="list-decimal list-inside text-[11px] text-slate-400 space-y-0.5">${steps}</ol>
-                    </div>
-                    <p class="text-[11px] text-slate-300 italic">“${escapeHtml(x[3])}”</p>
-                    <button type="button" data-cap="${encodeURIComponent(x[3])}" onclick="copyCaption(this)" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-violet-500/40 text-violet-300 bg-dark-800">Salin caption</button>
-                </div>
-            </details>`;
-        }
-
-        function copyCaption(btn) {
-            const t = decodeURIComponent(btn.dataset.cap);
-            const ok = () => showToast('Caption disalin');
-            const fb = () => {
-                const a = document.createElement('textarea');
-                a.value = t; document.body.appendChild(a); a.select();
-                try { document.execCommand('copy'); ok(); } catch (e) { showToast('Salin manual dari teks di atas'); }
-                a.remove();
-            };
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
-        }
-
         window.onload = function() {
             initWeekSelector();
             updateDashboard();
@@ -761,9 +639,9 @@
         function initWeekSelector() {
             const selector = document.getElementById('week-selector');
             selector.innerHTML = '';
-            for (let i = 1; i <= 52; i++) {
-                const phase = PHASES.find(x => i >= x.start && i <= x.end);
-                const tag = TESTS[i] ? ' • Tes' : (i === 52 ? ' • Lomba' : (isCutback(i) ? ' • Ringan' : ''));
+            for (let i = 1; i <= TOTAL_WEEKS; i++) {
+                const phase = PHASES.find(x => i + OFFSET >= x.start && i + OFFSET <= x.end);
+                const tag = TESTS[i] ? ' • Tes' : (i === TOTAL_WEEKS ? ' • Lomba' : (isCutback(i) ? ' • Ringan' : ''));
                 const opt = document.createElement('option');
                 opt.value = i;
                 opt.textContent = `Minggu ${i} (Fase ${phase.id})${tag}`;
@@ -780,13 +658,13 @@
             let html = '';
             if (TODAY.status === 'pause') html = `⏸ Minggu pause. Latihan lanjut Senin ${fmtDateFull(TODAY.next)} (Minggu ${TODAY.week}).`;
             else if (TODAY.status === 'pre') html = `Program mulai Senin ${fmtDateFull(TODAY.next)}.`;
-            else if (TODAY.status === 'done') html = '🏁 Program 52 minggu selesai. Terima kasih sudah konsisten!';
+            else if (TODAY.status === 'done') html = '🏁 Program 37 minggu selesai. Terima kasih sudah konsisten!';
             el.innerHTML = html ? `<div class="bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs rounded-xl p-3">${html}</div>` : '';
         }
 
         function updateDashboard() {
             const phase = getPhaseForWeek(currentWeek);
-            document.getElementById('header-subtitle').textContent = `${phase.name.split(':')[0]} • Minggu ${currentWeek}/52`;
+            document.getElementById('header-subtitle').textContent = `${phase.name.split(':')[0]} • Minggu ${currentWeek}/${TOTAL_WEEKS}`;
             document.getElementById('banner-phase').textContent = `${phase.name} (Easy: ${phase.easy})`;
             document.getElementById('banner-title').textContent = phase.title;
             document.getElementById('banner-desc').textContent = phase.focus + (phase.id === 4 ? ` Hari lomba: ${fmtDateFull(raceDate())}.` : '');
@@ -839,8 +717,6 @@
                 </div>
                 <p class="text-xs text-slate-400 leading-relaxed">${workout.desc}</p>
                 ${runVerdict(workout, runLogs[key], prof)}
-                ${coreHTML(workout)}
-                ${contentHTML(workout, currentWeek, selectedDayForDashboard)}
                 <div class="flex items-center justify-between pt-3 border-t border-dark-800">
                     <span class="text-xs text-slate-400">Status Latihan:</span>
                     <button onclick="toggleWorkout('${key}')" class="px-4 py-2 rounded-xl text-xs font-semibold transition ${isCompleted ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-600/30' : 'bg-dark-800 hover:bg-dark-700 text-slate-300 border border-dark-700'}">
@@ -920,7 +796,7 @@
             const container = document.getElementById('week-days-list');
             const banner = document.getElementById('week-info-banner');
             const phase = getPhaseForWeek(currentWeek);
-            const tag = TESTS[currentWeek] ? '🧪 Minggu tes' : (currentWeek === 52 ? '🏁 Minggu lomba' : (isCutback(currentWeek) ? '🌿 Minggu ringan (-25%)' : (currentWeek >= 50 ? '📉 Taper' : '')));
+            const tag = TESTS[currentWeek] ? '🧪 Minggu tes' : (currentWeek === TOTAL_WEEKS ? '🏁 Minggu lomba' : (isCutback(currentWeek) ? '🌿 Minggu ringan (-25%)' : (currentWeek >= TOTAL_WEEKS - 2 ? '📉 Taper' : '')));
 
             banner.innerHTML = `
                 <div>
@@ -955,8 +831,6 @@
                             </div>
                             <div class="text-xs font-medium text-slate-200 mt-0.5">${workout.title}</div>
                             <div class="text-[11px] text-slate-400">${workout.desc}</div>
-                            ${workout.core ? `<div class="mt-2">${coreHTML(workout)}</div>` : ''}
-                            <div class="mt-2">${contentHTML(workout, currentWeek, dayIdx)}</div>
                             ${lg ? `<div class="text-[11px] text-emerald-400 mt-1">Aktual: ${fmtKm(lg.dist)} km • ${fmtPace(lg.pace)}/km${lg.hr ? ' • HR ' + lg.hr : ''}</div>` : ''}
                         </div>
                     </div>
@@ -968,7 +842,7 @@
 
         function changeWeekQuick(dir) {
             const newW = currentWeek + dir;
-            if (newW >= 1 && newW <= 52) {
+            if (newW >= 1 && newW <= TOTAL_WEEKS) {
                 currentWeek = newW;
                 document.getElementById('week-selector').value = currentWeek;
                 switchWeek(currentWeek);
@@ -999,7 +873,7 @@
 
         function updateStats() {
             let completed = 0;
-            for (let w = 1; w <= 52; w++) [1, 2, 3, 4, 5, 6, 0].forEach(d => {
+            for (let w = 1; w <= TOTAL_WEEKS; w++) [1, 2, 3, 4, 5, 6, 0].forEach(d => {
                 if (completedWorkouts[`w${w}_d${d}`] && getWorkoutForDay(w, d).category !== 'Rest') completed++;
             });
             const percent = Math.round((completed / TOTAL_SESSIONS) * 100);
@@ -1063,7 +937,7 @@
                 </div>`;
             });
             rows.push(`<div class="flex justify-between items-center bg-dark-800 border border-emerald-500/30 rounded-xl p-2.5">
-                <div><div class="text-white font-semibold">Minggu 52 • Lomba HM</div><div class="text-[10px] text-slate-400">${fmtDateFull(sessionDate(52, 0))}</div></div>
+                <div><div class="text-white font-semibold">Minggu ${TOTAL_WEEKS} • Lomba HM</div><div class="text-[10px] text-slate-400">${fmtDateFull(sessionDate(TOTAL_WEEKS, 0))}</div></div>
                 <div class="text-emerald-400 font-bold">≤ 2:00:00</div></div>`);
             document.getElementById('checkpoint-list').innerHTML = rows.join('');
         }
@@ -1072,12 +946,13 @@
             document.getElementById('phase-guide').innerHTML = `
                 <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-route text-brand-400"></i> Panduan Progresi Fase</h3>
                 <div class="space-y-2 text-xs text-slate-300">
-                    ${PHASES.map(p => {
-                        const s = paceProfile(p.start), e = paceProfile(Math.min(p.end, PLAN_PEAK_WEEK));
-                        const peak = Math.max(...Array.from({ length: p.end - p.start + 1 }, (_, i) => weekRunKm(p.start + i)));
+                    ${PHASES.filter(p => p.end > OFFSET).map(p => {
+                        const ps = Math.max(1, p.start - OFFSET), pe = p.end - OFFSET;
+                        const s = paceProfile(ps), e = paceProfile(Math.min(pe, PLAN_PEAK_WEEK));
+                        const peak = Math.max(...Array.from({ length: pe - ps + 1 }, (_, i) => weekRunKm(ps + i)));
                         const tgt = p.id === 4 ? '2:00:00' : fmtTime(raceTime(HM_M, e.V));
                         return `<div class="bg-dark-800 p-3 rounded-xl border border-dark-700">
-                            <div class="font-bold ${p.id === 4 ? 'text-emerald-400' : 'text-brand-400'} mb-0.5">${p.name} (Minggu ${p.start} - ${p.end})</div>
+                            <div class="font-bold ${p.id === 4 ? 'text-emerald-400' : 'text-brand-400'} mb-0.5">${p.name} (Minggu ${ps} - ${pe})</div>
                             <div>Easy: <strong class="text-white">${fmtPace(s.easyLo)} - ${fmtPace(s.easyHi)}</strong> → <strong class="text-white">${fmtPace(e.easyLo)} - ${fmtPace(e.easyHi)} /km</strong></div>
                             <div>Prediksi HM akhir fase: <strong class="text-white">${tgt}</strong> • puncak ${fmtKm(peak)} km/minggu</div>
                             <div class="text-slate-400 text-[11px] mt-1">${p.focus}${p.id === 4 ? ` Hari lomba: ${fmtDateFull(raceDate())}.` : ''}</div>
@@ -1118,7 +993,7 @@
             let status;
             if (diff >= -0.7) status = '<span class="text-emerald-400 font-semibold">✓ Sesuai atau di atas target minggu ini.</span>';
             else if (diff >= -2) status = '<span class="text-amber-400 font-semibold">△ Sedikit tertinggal.</span> Jaga konsistensi; pace latihan akan disesuaikan ke kemampuan baru.';
-            else status = '<span class="text-red-400 font-semibold">▽ Tertinggal dari kurva target.</span> Pace latihan otomatis diturunkan. Jika di minggu 39 masih tertinggal, realistisnya lomba 2:00 digeser 8-12 minggu.';
+            else status = '<span class="text-red-400 font-semibold">▽ Tertinggal dari kurva target.</span> Pace latihan otomatis diturunkan. Jika di minggu 24 masih tertinggal, realistisnya lomba 2:00 digeser 8-12 minggu.';
             pendingCal = { vdot: Math.round(V * 10) / 10, distM, timeS: t };
             out.innerHTML = `
                 <div class="bg-dark-800 border border-dark-700 rounded-xl p-3 space-y-1">
@@ -1165,8 +1040,8 @@
             const err = validateRestart(week, mondayISO);
             if (err) { showToast(err); return false; }
             const next = restarts.filter(x => x.week < week).concat([{ week, monday: mondayISO }]);
-            const raceAfter = addDays(weekStartWith(next, 52), 6);
-            if (!confirm(`Minggu ${week} dimulai Senin ${fmtDateFull(parseISO(mondayISO))}.\nTanggal lomba (Minggu 52): ${fmtDateFull(raceAfter)}.\n\nLanjutkan?`)) return false;
+            const raceAfter = addDays(weekStartWith(next, TOTAL_WEEKS), 6);
+            if (!confirm(`Minggu ${week} dimulai Senin ${fmtDateFull(parseISO(mondayISO))}.\nTanggal lomba (Minggu ${TOTAL_WEEKS}): ${fmtDateFull(raceAfter)}.\n\nLanjutkan?`)) return false;
             restarts = next;
             saveJSON('hm_52w_restarts', restarts);
             recomputeToday();
@@ -1186,7 +1061,7 @@
         function applyCustomRestart() {
             const w = parseInt(document.getElementById('sched-week').value, 10);
             const raw = document.getElementById('sched-date').value;
-            if (!(w >= 1 && w <= 52) || !raw) { showToast('Pilih minggu dan tanggal mulai'); return; }
+            if (!(w >= 1 && w <= TOTAL_WEEKS) || !raw) { showToast('Pilih minggu dan tanggal mulai'); return; }
             applyRestart(w, toISO(mondayOf(parseISO(raw))));
         }
         function clearRestarts() {
@@ -1214,13 +1089,13 @@
             if (TODAY.status === 'active') statusLine = `Sekarang: Minggu ${TODAY.week} (${fmtDate(weekStart(TODAY.week))} - ${fmtDate(addDays(weekStart(TODAY.week), 6))}).`;
             else if (TODAY.status === 'pause') statusLine = `Sedang pause. Minggu ${TODAY.week} mulai ${fmtDateFull(TODAY.next)}.`;
             else if (TODAY.status === 'pre') statusLine = `Program mulai ${fmtDateFull(TODAY.next)}.`;
-            else statusLine = 'Program 52 minggu sudah selesai.';
+            else statusLine = 'Program 37 minggu sudah selesai.';
             const off = TODAY.status === 'done' ? 'disabled' : '';
-            const weekOpts = Array.from({ length: 52 }, (_, i) => `<option value="${i + 1}" ${i + 1 === TODAY.week ? 'selected' : ''}>Minggu ${i + 1}</option>`).join('');
+            const weekOpts = Array.from({ length: TOTAL_WEEKS }, (_, i) => `<option value="${i + 1}" ${i + 1 === TODAY.week ? 'selected' : ''}>Minggu ${i + 1}</option>`).join('');
             const list = restarts.map(r => `Minggu ${r.week} mulai ${fmtDate(parseISO(r.monday))}`).join(' • ');
             const btn = 'bg-dark-800 border border-dark-700 text-slate-200 py-2 rounded-xl text-[11px] font-semibold';
             el.innerHTML = `
-                <div>${statusLine}<br>Lomba (Minggu 52): <strong class="text-white">${fmtDateFull(raceDate())}</strong></div>
+                <div>${statusLine}<br>Lomba (Minggu ${TOTAL_WEEKS}): <strong class="text-white">${fmtDateFull(raceDate())}</strong></div>
                 <div class="grid grid-cols-3 gap-2">
                     <button ${off} onclick="quickPause(1)" class="${btn}">Pause 1 minggu</button>
                     <button ${off} onclick="quickPause(2)" class="${btn}">Pause 2 minggu</button>
@@ -1373,15 +1248,6 @@
                 <div class="space-y-1.5 text-xs">${rows}</div>
                 <div class="text-[11px] text-slate-400">Setel zona yang sama di Strava agar analisis Strava cocok: Z1 0-${z.z1Max}, Z2 ${z.z2Min}-${z.z2Max}, Z3 ${z.z3Min}-${z.z3Max}, Z4 ${z.z4Min}-${z.z4Max}, Z5 ${z.z5Min}+.</div>
                 <div class="bg-dark-800 border border-dark-700 rounded-xl p-3 text-[11px] text-slate-300 space-y-1.5">
-                    <div class="font-semibold text-white">Penyesuaian untukmu (dari data Strava)</div>
-                    <div>• HR maks 184 terbaca saat HM 2 Agt dan HR rata-rata HM 170 (±92% maks), jadi ambang laktat kira-kira 165-170 (≈ 167).</div>
-                    <div>• Easy 9:26/km @ 130 dan 9:38/km @ 139 jatuh di Z2, jadi zona ini cocok. Zona Strava lama (dari HR maks 178, Z2 108-124) terlalu rendah untukmu: ganti ke zona di atas.</div>
-                    <div>• Easy: sasaran ${z.z2Min}-${z.z2Max - 4}, batas keras ${z.z2Max}. Saat panas, setelah puasa, atau kurang tidur, pakai separuh bawah.</div>
-                    <div>• Long run: mulai ≤ ${z.z2Min + 5}, boleh naik pelan sampai ${z.z2Max}; di atas itu pelankan.</div>
-                    <div>• Tempo & pace HM: pace jadi patokan, HR ±${z.z4Min - 3}-${z.z4Max - 4} wajar setelah 3-5 menit. HR 170 sepanjang HM pertama terlalu tinggi untuk dipertahankan.</div>
-                    <div>• Kalibrasi ulang: di hari tes, catat HR rata-rata 20 menit terakhir (≈ HR ambang). Kalau beda lebih dari 5 bpm dari 167, geser zona.</div>
-                </div>
-                <div class="bg-dark-800 border border-dark-700 rounded-xl p-3 text-[11px] text-slate-300 space-y-1.5">
                     <div class="font-semibold text-white">Dasar penentuan zona</div>
                     <div>• Konsensus pakar 2025 (Sitko dkk., IJSPP): latihan "zona 2" sebaiknya tepat di bawah ambang laktat/ventilasi pertama (LT1/VT1), bukan angka HR tertentu.</div>
                     <div>• Posisi LT1 dalam % HR maks sangat bervariasi antar orang, jadi zona di atas hanya titik awal. Patokan paling bisa diandalkan: talk test (masih bisa bicara kalimat penuh).</div>
@@ -1394,7 +1260,7 @@
         // =====================================================================
         // COACH AI (GEMINI)
         // =====================================================================
-        const COACH_SYSTEM = `Kamu pelatih lari yang ramah, jujur, dan praktis untuk satu pelari rekreasional yang menarget half marathon 2:00:00 dalam 52 minggu. Jawab dalam Bahasa Indonesia yang santai dan singkat (maksimal sekitar 250 kata), langsung ke poin.
+        const COACH_SYSTEM = `Kamu pelatih lari yang ramah, jujur, dan praktis untuk satu pelari rekreasional yang menarget half marathon 2:00:00 dalam 37 minggu. Jawab dalam Bahasa Indonesia yang santai dan singkat (maksimal sekitar 250 kata), langsung ke poin.
 Gunakan HANYA data pada JSON. Jangan mengarang angka. Jika data masih sedikit (kurang dari 2 lari tercatat), katakan data masih minim dan beri saran umum sesuai fase.
 Prinsip yang dipakai aplikasi: lari easy tepat di bawah ambang laktat pertama, dengan batas HR easy yang tertera dan talk test sebagai patokan utama; sekitar 80% volume easy dan sisanya keras; kenaikan volume mingguan wajar sekitar 10% atau kurang; Senin dan Kamis adalah hari puasa sehingga hanya untuk strength ringan, tanpa lari.
 Format: empat bagian dengan judul tebal: **Ringkasan**, **Yang sudah bagus**, **Perlu diperbaiki**, **Fokus 3 sesi ke depan**. Gunakan bullet dengan tanda "- ".
@@ -1428,14 +1294,14 @@ Kamu bukan dokter. Jika ada nyeri tajam, pusing, nyeri dada, atau sesak yang tid
             const upcoming = [];
             const ord = [1, 2, 3, 4, 5, 6, 0];
             let w = todayWeek, di = TODAY.status === 'active' ? dayOrder(TODAY.dow) : 0;
-            for (let guard = 0; guard < 30 && upcoming.length < 5 && w <= 52; guard++) {
+            for (let guard = 0; guard < 30 && upcoming.length < 5 && w <= TOTAL_WEEKS; guard++) {
                 const d = ord[di], wo = getWorkoutForDay(w, d);
                 if (wo.category !== 'Rest' && !completedWorkouts[`w${w}_d${d}`]) upcoming.push({ minggu: w, hari: dayNames[d], tanggal: toISO(sessionDate(w, d)), sesi: wo.title, km: wo.km, deskripsi: wo.desc.slice(0, 200) });
                 di++; if (di >= 7) { di = 0; w++; }
             }
             const pts = efficiencyPoints(); const sm = efSummary(pts);
             return {
-                tujuan: 'Half marathon 2:00:00 (5:41/km) dalam 52 minggu',
+                tujuan: 'Half marathon 2:00:00 (5:41/km) dalam 37 minggu',
                 tanggal_lomba: toISO(raceDate()),
                 status_jadwal: TODAY.status,
                 minggu_sekarang: todayWeek,
